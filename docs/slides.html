@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Slides — Heart Disease ML Explorer</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --bg: #ffffff;
+    --soft: #f6f7f9;
+    --line: #e3e6eb;
+    --ink: #1d2330;
+    --muted: #5b6474;
+    --accent: #b4232c;
+    --accent-soft: #fdecee;
+    --blue: #1f4e8c;
+    --blue-soft: #eaf1fb;
+    --green: #1e7a4c;
+    --green-soft: #e8f5ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #dfe3e8; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .slide {
+    width: 1280px; height: 720px; background: var(--bg);
+    position: relative; overflow: hidden;
+    padding: 46px 64px 54px;
+    margin: 24px auto; box-shadow: 0 4px 24px rgba(0,0,0,.12);
+    page-break-after: always; break-after: page;
+    display: flex; flex-direction: column;
+  }
+  @media print { html, body { background: #fff; } .slide { margin: 0; box-shadow: none; } }
+  .slide::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--accent); }
+  .kicker { font-size: 15px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 40px; font-weight: 700; line-height: 1.15; margin-top: 4px; }
+  h2 { font-size: 34px; font-weight: 700; margin-top: 2px; margin-bottom: 22px; }
+  h3 { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+  p, li { font-size: 17px; line-height: 1.45; }
+  .muted { color: var(--muted); }
+  .footer {
+    position: absolute; left: 64px; right: 64px; bottom: 18px;
+    display: flex; justify-content: space-between; font-size: 13px; color: var(--muted);
+    border-top: 1px solid var(--line); padding-top: 8px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  .card.accent { background: var(--accent-soft); border-color: #f3c6cb; }
+  .card.blue { background: var(--blue-soft); border-color: #c9dbf3; }
+  .card.green { background: var(--green-soft); border-color: #c4e5d3; }
+  ul { padding-left: 20px; }
+  li + li { margin-top: 4px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; letter-spacing: .03em; }
+  .tag.alg { background: var(--blue-soft); color: var(--blue); }
+  .tag.hp { background: #f1ecfb; color: #5b3a9c; }
+  .tag.dat { background: #fff3e0; color: #a35a00; }
+  b.acc { color: var(--accent); }
+  code { font-family: Consolas, monospace; font-size: .92em; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+
+  /* Capa */
+  .cover { justify-content: center; padding-left: 96px; }
+  .cover::before { width: 18px; }
+  .cover h1 { font-size: 58px; margin: 10px 0 8px; }
+  .cover .sub { font-size: 24px; color: var(--muted); margin-bottom: 36px; }
+  .cover .meta { display: grid; grid-template-columns: 190px 1fr; row-gap: 12px; font-size: 19px; }
+  .cover .meta dt { color: var(--muted); font-weight: 600; }
+  .cover .inst { position: absolute; left: 96px; bottom: 40px; font-size: 15px; color: var(--muted); line-height: 1.5; }
+  .heart { position: absolute; right: 90px; top: 150px; width: 300px; opacity: .95; }
+
+  /* Tabelas */
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--soft); }
+  .cols td { font-size: 15px; padding: 5px 10px; }
+  .cols td:first-child { font-family: Consolas, monospace; font-weight: 700; color: var(--blue); white-space: nowrap; }
+  .exp td { font-size: 15.5px; padding-top: 12px; padding-bottom: 12px; }
+  .exp td.n { font-weight: 700; font-size: 18px; text-align: center; }
+  .exp td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .exp th.num { text-align: right; }
+  .exp tr.win td { background: var(--green-soft); }
+  .exp tr.win td.n { color: var(--green); }
+
+  .stat { font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .statlbl { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  .shot { border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); display: block; }
+  .cm { border-collapse: separate; border-spacing: 4px; width: auto; }
+  .cm td, .cm th { border: none; text-align: center; padding: 8px 12px; font-size: 15px; }
+  .cm th { background: none; font-size: 12px; }
+  .cm td.ok { background: var(--green-soft); color: var(--green); font-weight: 700; font-size: 22px; border-radius: 8px; }
+  .cm td.bad { background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 22px; border-radius: 8px; }
+  .steps li { margin-top: 6px; }
+  .compact h2 { margin-bottom: 14px; }
+  .compact .card { padding: 10px 16px; }
+  .compact p { font-size: 15px; line-height: 1.38; }
+  .compact h3 { font-size: 17px; margin-bottom: 3px; }
+  .compact .stat { font-size: 32px; }
+  .compact .cols td { font-size: 14px; padding: 6px 10px; }
+  .compact .cols th { padding: 6px 10px; }
+</style>
+</head>
+<body>
+
+<!-- 1. CAPA -->
+<section class="slide cover">
+  <div class="kicker">MLOps · 3ª Avaliação</div>
+  <h1>Previsão de Doença Cardíaca</h1>
+  <div class="sub">Heart Disease ML Explorer</div>
+  <dl class="meta">
+    <dt>Tipo de tarefa</dt><dd>Classificação binária (tem / não tem doença cardíaca)</dd>
+    <dt>Base</dt><dd>Heart Disease Dataset (Kaggle / UCI)</dd>
+    <dt>Integrantes</dt><dd>Joel de Freitas · Abraham Vasquez · Elaine Alves · Brenda Kelly</dd>
+  </dl>
+  <svg class="heart" viewBox="0 0 300 270" aria-hidden="true">
+    <path d="M150 260 C 60 190 10 140 10 82 C 10 40 42 10 82 10 C 112 10 136 28 150 52 C 164 28 188 10 218 10 C 258 10 290 40 290 82 C 290 140 240 190 150 260 Z" fill="#fdecee" stroke="#f3c6cb" stroke-width="3"/>
+    <polyline points="30,140 95,140 115,100 140,190 165,60 185,140 270,140" fill="none" stroke="#b4232c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="inst">Faculdade Estadual Piauí · Instituto de Tecnologia - PIT<br>Curso Superior de Tecnologia em Inteligência Artificial · Prof. Douglas Lopes de Sousa Mendes</div>
+</section>
+
+<!-- 2. A BASE -->
+<section class="slide compact">
+  <div class="kicker">2 · A base</div>
+  <h2>Heart Disease Dataset</h2>
+  <div style="display:grid; grid-template-columns: 430px 1fr; gap: 28px;">
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card">
+        <h3>O que é</h3>
+        <p>Exames clínicos de pacientes avaliados para doença arterial coronariana na Cleveland Clinic (1988). Os 302 pacientes únicos são os da base de Cleveland.</p>
+      </div>
+      <div class="grid2" style="gap:10px;">
+        <div class="card"><div class="stat">1025</div><div class="statlbl">linhas (302 pacientes únicos)</div></div>
+        <div class="card"><div class="stat">14</div><div class="statlbl">colunas (13 entradas + alvo)</div></div>
+      </div>
+      <div class="card accent">
+        <h3>Alvo: <code>doenca = 1 − target</code></h3>
+        <p>Na base, <code>target = 1</code> é <b>ausência</b> de doença. Usamos 1 = tem doença (138) · 0 = não tem (164): 46% × 54%.</p>
+      </div>
+      <div class="card">
+        <h3>Origem e por que essa</h3>
+        <p>Kaggle (<i>johnsmith88/heart-disease-dataset</i>), derivada do UCI. Escolhemos porque é um problema de saúde real e tem colunas numéricas e categóricas. Além disso, o tipo de erro importa: deixar de detectar um doente é grave.</p>
+      </div>
+    </div>
+    <table class="cols">
+      <tr><th>Coluna</th><th>Significado</th></tr>
+      <tr><td>age</td><td>Idade (anos)</td></tr>
+      <tr><td>sex</td><td>Sexo biológico (1 = masculino, 0 = feminino)</td></tr>
+      <tr><td>cp</td><td>Dor no peito (0 assintomático · 3 angina típica)</td></tr>
+      <tr><td>trestbps</td><td>Pressão arterial em repouso (mm Hg)</td></tr>
+      <tr><td>chol</td><td>Colesterol sérico (mg/dl)</td></tr>
+      <tr><td>fbs</td><td>Glicemia em jejum &gt; 120 mg/dl (1 = sim)</td></tr>
+      <tr><td>restecg</td><td>ECG em repouso (1 = normal)</td></tr>
+      <tr><td>thalach</td><td>Frequência cardíaca máxima atingida</td></tr>
+      <tr><td>exang</td><td>Angina induzida por exercício (1 = sim)</td></tr>
+      <tr><td>oldpeak</td><td>Depressão do segmento ST no exercício</td></tr>
+      <tr><td>slope</td><td>Inclinação do ST (0 desc. · 1 plana · 2 asc.)</td></tr>
+      <tr><td>ca</td><td>Nº de vasos coloridos na fluoroscopia (0 a 3)</td></tr>
+      <tr><td>thal</td><td>Talassemia (1 fixo · 2 normal · 3 reversível)</td></tr>
+      <tr><td>target</td><td>Original: <b class="acc">1 = sem doença</b> (invertido)</td></tr>
+    </table>
+  </div>
+  <div class="footer"><span>Heart Disease ML Explorer · MLOps</span><span>2 / 7</span></div>
+</section>
+
+<!-- 3. PRÉ-PROCESSAMENTO -->
+<section class="slide">
+  <div class="kicker">3 · Pré-processamento</div>
+  <h2>O que fizemos nos dados antes do treino e por quê</h2>
+  <div class="grid3" style="grid-template-rows: auto auto; gap:16px;">
+    <div class="card accent">
+      <h3>Duplicadas: removidas</h3>
+      <p><b>723 das 1025 linhas eram cópias</b>, e sobraram 302 pacientes. Se ficassem, o mesmo paciente cairia no treino e no teste, e as métricas sairiam infladas.</p>
+    </div>
+    <div class="card">
+      <h3>Remoção de coluna</h3>
+      <p>Nenhuma: as 13 colunas são exames clínicos com significado. A remoção de <code>cp</code> foi testada à parte, como experimento (exp. 5).</p>
+    </div>
+    <div class="card">
+      <h3>Valores ausentes</h3>
+      <p>A base não tem nenhum. Mesmo assim, o pipeline tem <code>SimpleImputer</code> (mediana nas numéricas, valor mais frequente nas categóricas). Assim, um caso novo incompleto não derruba o app.</p>
+    </div>
+    <div class="card">
+      <h3>Codificação de categorias</h3>
+      <p><code>OneHotEncoder</code> em 8 colunas (sex, cp, fbs, restecg, exang, slope, ca, thal). Os códigos 0, 1, 2, 3 são rótulos, não quantidades, e o one-hot evita que o modelo trate esses números como uma ordem.</p>
+    </div>
+    <div class="card">
+      <h3>Padronização</h3>
+      <p><code>StandardScaler</code> nas 5 numéricas (age, trestbps, chol, thalach, oldpeak). Sem isso, o colesterol (~250) pesaria muito mais que o oldpeak (~1) no KNN, que mede distâncias.</p>
+    </div>
+    <div class="card blue">
+      <h3>Tudo dentro de um Pipeline</h3>
+      <p>Separamos treino e teste <b>uma única vez</b> (80/20, estratificado) antes de qualquer preparo. O <code>ColumnTransformer</code> aprende só com o treino, e o preparo vai junto com o modelo no <code>joblib</code>.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Heart Disease ML Explorer · MLOps</span><span>3 / 7</span></div>
+</section>
+
+<!-- 4. TÉCNICAS -->
+<section class="slide">
+  <div class="kicker">4 · As técnicas testadas</div>
+  <h2>Três algoritmos de famílias diferentes</h2>
+  <div class="grid3" style="flex:1; align-items:stretch;">
+    <div class="card blue">
+      <span class="tag alg">DISTÂNCIA</span>
+      <h3 style="margin-top:10px; font-size:24px;">KNN</h3>
+      <p class="muted" style="margin-bottom:10px;">k-vizinhos mais próximos (k = 5)</p>
+      <ul>
+        <li>Classifica o paciente pelos 5 pacientes mais parecidos do treino.</li>
+        <li><b>Por que:</b> é simples e serve de linha de base. Funciona bem em bases pequenas, e com 302 pacientes um método simples pode ganhar.</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <span class="tag alg">BAGGING DE ÁRVORES</span>
+      <h3 style="margin-top:10px; font-size:24px;">Random Forest</h3>
+      <p class="muted" style="margin-bottom:10px;">comitê de árvores independentes</p>
+      <ul>
+        <li>Cada árvore vê uma amostra diferente dos dados, e o resultado vem da votação entre elas.</li>
+        <li><b>Por que:</b> capta relações não lineares entre os exames e é robusto. Testamos com os parâmetros padrão e depois ajustados.</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <span class="tag alg">BOOSTING DE ÁRVORES</span>
+      <h3 style="margin-top:10px; font-size:24px;">Gradient Boosting</h3>
+      <p class="muted" style="margin-bottom:10px;">árvores em sequência</p>
+      <ul>
+        <li>Cada nova árvore corrige os erros das anteriores.</li>
+        <li><b>Por que:</b> costuma ser o mais forte em dados tabulares. Serve de contraste com a Random Forest: boosting contra bagging.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <p><b>Métricas:</b> acurácia, <b class="acc">recall</b> e F1, todas no mesmo teste de 61 pacientes. O recall é a prioridade: num exame de triagem, deixar passar um doente (falso negativo) é o pior erro.</p>
+  </div>
+  <div class="footer"><span>Heart Disease ML Explorer · MLOps</span><span>4 / 7</span></div>
+</section>
+
+<!-- 5. TABELA -->
+<section class="slide">
+  <div class="kicker">5 · A tabela de experimentos</div>
+  <h2 style="margin-bottom:14px;">Seis experimentos, mesmo conjunto de teste (61 pacientes)</h2>
+  <table class="exp">
+    <tr><th style="width:44px; text-align:center;">#</th><th style="width:330px;">O que mudou</th><th class="num">Acurácia</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Tempo</th><th>Observação</th></tr>
+    <tr class="win"><td class="n">1</td><td><span class="tag alg">ALGORITMO</span> KNN (k = 5), 13 colunas</td><td class="num"><b>0,836</b></td><td class="num"><b>0,857</b></td><td class="num"><b>0,828</b></td><td class="num">0,03 s</td><td>Melhor F1 e recall; acurácia empatada no topo. <b>Publicado.</b></td></tr>
+    <tr><td class="n">2</td><td><span class="tag alg">ALGORITMO</span> Random Forest (padrão)</td><td class="num">0,803</td><td class="num">0,786</td><td class="num">0,786</td><td class="num">0,20 s</td><td>2 acertos a menos que o KNN; árvores sem limite decoram a base pequena</td></tr>
+    <tr><td class="n">3</td><td><span class="tag alg">ALGORITMO</span> Gradient Boosting (padrão)</td><td class="num">0,770</td><td class="num">0,750</td><td class="num">0,750</td><td class="num">0,25 s</td><td>Pior dos algoritmos: errou 7 saudáveis e 7 doentes</td></tr>
+    <tr><td class="n">4</td><td><span class="tag hp">HIPERPARÂMETROS</span> RF com 200 árvores, profundidade 6, balanced</td><td class="num">0,820</td><td class="num">0,821</td><td class="num">0,807</td><td class="num">0,49 s</td><td>Melhorou a RF (+1 doente detectado), mas não superou o KNN</td></tr>
+    <tr><td class="n">5</td><td><span class="tag dat">DADOS</span> Sem a coluna <code>cp</code> (dor no peito)</td><td class="num">0,836</td><td class="num">0,821</td><td class="num">0,821</td><td class="num">0,45 s</td><td>Ao contrário do esperado, não caiu: a informação de <code>cp</code> se repete em thal, ca e exang</td></tr>
+    <tr><td class="n">6</td><td><span class="tag dat">DADOS</span> Treino reduzido e desbalanceado (66 saudáveis, 22 doentes)</td><td class="num">0,787</td><td class="num"><b class="acc">0,679</b></td><td class="num">0,745</td><td class="num">0,46 s</td><td>Pior recall: deixou passar 9 de 28 doentes</td></tr>
+  </table>
+  <p class="muted" style="margin-top:14px; font-size:15px;">Nos exps. 5 e 6 o algoritmo é o mesmo do exp. 4 (inclusive <code>class_weight="balanced"</code>); muda só o dado de treino. O teste tem 28 doentes e 33 saudáveis; os tempos variam a cada execução. Com 61 pacientes no teste, 1 erro equivale a 1,6 ponto de acurácia, então diferenças de 1 ou 2 pacientes estão dentro do ruído.</p>
+  <div class="footer"><span>Heart Disease ML Explorer · MLOps</span><span>5 / 7</span></div>
+</section>
+
+<!-- 6. EXPERIMENTO PUBLICADO -->
+<section class="slide">
+  <div class="kicker">6 · O experimento publicado</div>
+  <h2>Experimento 1: KNN com as 13 colunas</h2>
+  <div style="display:grid; grid-template-columns: 1fr 1fr 330px; gap:20px; flex:1;">
+    <div class="card blue">
+      <h3>Como escolhemos</h3>
+      <ul>
+        <li>Só concorrem os exps. 1 a 4, que usam a base completa. Os exps. 5 e 6 mexem nos dados de propósito, para estudo.</li>
+        <li>Vence o <b>maior F1</b>, que equilibra achar doentes e não alarmar saudáveis.</li>
+        <li>Desempate: maior <b>recall</b>; depois, menor tempo.</li>
+      </ul>
+      <p class="muted" style="margin-top:10px; font-size:15px;">A regra está no código, e o modelo escolhido é retreinado e salvo com joblib.</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card green">
+        <h3>Melhor em quê</h3>
+        <ul>
+          <li>Maior F1 (0,828), maior recall (0,857) e maior acurácia (0,836) entre os modelos com a base completa.</li>
+          <li>Treino de 7 a 18 vezes mais rápido que o das florestas (0,03 s).</li>
+          <li>É o modelo mais simples de explicar: “parecido com quem?”.</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <h3>A que custo</h3>
+        <ul>
+          <li>Ainda deixa passar <b>4 de 28 doentes</b> e dá 6 alarmes falsos.</li>
+          <li>Não diz quais exames pesaram na decisão.</li>
+          <li>Guarda todo o treino para prever cada caso novo.</li>
+          <li>A “probabilidade” só vai de 20 em 20% (fração dos 5 vizinhos).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; align-items:center;">
+      <h3>Matriz de confusão (teste)</h3>
+      <table class="cm" style="margin-top:8px;">
+        <tr><th></th><th>Previu<br>saudável</th><th>Previu<br>doente</th></tr>
+        <tr><th>Saudável</th><td class="ok">27</td><td class="bad">6</td></tr>
+        <tr><th>Doente</th><td class="bad">4</td><td class="ok">24</td></tr>
+      </table>
+      <p class="muted" style="margin-top:12px; font-size:14px; text-align:center;">51 acertos em 61 pacientes</p>
+      <div style="margin-top:auto; width:100%; display:grid; grid-template-columns:1fr 1fr 1fr; text-align:center;">
+        <div><div class="stat" style="font-size:28px;">0,84</div><div class="statlbl">acurácia</div></div>
+        <div><div class="stat" style="font-size:28px;">0,86</div><div class="statlbl">recall</div></div>
+        <div><div class="stat" style="font-size:28px;">0,83</div><div class="statlbl">F1</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Heart Disease ML Explorer · MLOps</span><span>6 / 7</span></div>
+</section>
+
+<!-- 7. APLICATIVO -->
+<section class="slide compact" style="padding-top:36px;">
+  <div class="kicker">7 · O aplicativo</div>
+  <h2 style="margin-bottom:12px;">App em Streamlit: do formulário ao registro</h2>
+  <div style="display:grid; grid-template-columns: 560px 1fr; gap:22px;">
+    <img class="shot" src="img/app_formulario.png" style="width:560px;" alt="Formulário do aplicativo">
+    <div style="display:flex; flex-direction:column; gap:9px;">
+      <div class="card">
+        <h3>Como usar</h3>
+        <p>Rodar <code>streamlit run app.py</code> (o app carrega <code>modelos/modelo.joblib</code>). Na aba <b>Previsão</b>, preencher o paciente e clicar em <b>Prever</b>.</p>
+      </div>
+      <div class="card blue">
+        <h3>Recebe pela tela</h3>
+        <p>Os 13 exames: campos numéricos (idade, pressão, colesterol, freq. máx., oldpeak) e listas com rótulos em português para os categóricos.</p>
+      </div>
+      <div class="card green">
+        <h3>Devolve</h3>
+        <p>“Alto” ou “Baixo risco de doença cardíaca”, com a probabilidade estimada:</p>
+        <img class="shot" src="img/app_alerta.png" style="width:100%; margin-top:6px; box-shadow:none;" alt="Resultado da previsão">
+      </div>
+    </div>
+  </div>
+  <div class="card accent" style="margin-top:12px; padding-bottom:12px;">
+    <h3>Grava em <code>logs/previsoes.csv</code>: data e hora · nº do experimento · as 13 entradas · resultado (classe, texto, probabilidade)</h3>
+    <img class="shot" src="img/app_log.png" style="width:100%; margin-top:6px; box-shadow:none;" alt="Registro de previsões">
+  </div>
+  <div class="footer"><span>Heart Disease ML Explorer · MLOps</span><span>7 / 7</span></div>
+</section>
+
+</body>
+</html>
